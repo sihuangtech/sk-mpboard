@@ -54,7 +54,7 @@ export default async function AdminPage() {
           <form action={createUserAction} className="mt-5 grid gap-4">
             <label className="grid gap-2 text-sm font-medium">
               姓名
-              <input className="h-10 rounded-md border border-slate-300 px-3 outline-none focus:border-teal-600" name="name" required />
+              <input className="h-10 rounded-md border border-slate-300 px-3 outline-none focus:border-teal-600" name="name" placeholder="不填则使用邮箱前缀" />
             </label>
             <label className="grid gap-2 text-sm font-medium">
               邮箱

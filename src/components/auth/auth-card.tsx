@@ -15,15 +15,23 @@ export function AuthCard() {
   const [mode, setMode] = useState<Mode>("login");
   const [error, setError] = useState<string | null>(null);
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const callbackURL = normalizeCallbackUrl(searchParams.get("callbackURL"));
 
   function handleSubmit(formData: FormData) {
     setError(null);
-    const name = String(formData.get("name") ?? "").trim();
+    setNotice(null);
     const email = String(formData.get("email") ?? "").trim();
+    const name = getDefaultName(email);
     const password = String(formData.get("password") ?? "");
+    const confirmPassword = String(formData.get("confirmPassword") ?? "");
+
+    if (mode === "register" && password !== confirmPassword) {
+      setError("两次输入的密码不一致。");
+      return;
+    }
 
     startTransition(async () => {
       const result =
@@ -48,6 +56,7 @@ export function AuthCard() {
 
       if (mode === "register") {
         setPendingEmail(email);
+        setNotice("验证码已发送，请检查邮箱。");
         return;
       }
 
@@ -62,6 +71,7 @@ export function AuthCard() {
     }
 
     setError(null);
+    setNotice(null);
     const otp = String(formData.get("otp") ?? "").trim();
 
     startTransition(async () => {
@@ -77,6 +87,29 @@ export function AuthCard() {
 
       router.replace(callbackURL);
       router.refresh();
+    });
+  }
+
+  function handleResendOtp() {
+    if (!pendingEmail) {
+      return;
+    }
+
+    setError(null);
+    setNotice(null);
+
+    startTransition(async () => {
+      const result = await authClient.emailOtp.sendVerificationOtp({
+        email: pendingEmail,
+        type: "email-verification",
+      });
+
+      if (result.error) {
+        setError(toAuthMessage(result.error.message));
+        return;
+      }
+
+      setNotice("新的验证码已发送，请检查邮箱。");
     });
   }
 
@@ -98,7 +131,9 @@ export function AuthCard() {
             {mode === "login" ? "登录 MpBoard" : "注册 MpBoard"}
           </h1>
           <p className="text-sm text-slate-500">
-            {mode === "login" ? "使用账号进入数据工作台。" : "创建管理员账号后开始接入真实数据。"}
+            {mode === "login"
+              ? "使用账号进入数据工作台。"
+              : "输入邮箱和密码后，通过验证码完成注册。"}
           </p>
         </div>
       </div>
@@ -106,8 +141,9 @@ export function AuthCard() {
       {pendingEmail ? (
         <form action={handleVerify} className="mt-6 grid gap-4">
           <div className="rounded-md border border-teal-200 bg-teal-50 px-3 py-2 text-sm text-teal-800">
-            验证码已发送到 {pendingEmail}
+            {notice ?? `验证码已发送到 ${pendingEmail}`}
           </div>
+          <p className="text-sm text-slate-500">请输入邮箱验证码完成注册。</p>
           <label className="grid gap-2 text-sm font-medium">
             邮箱验证码
             <input
@@ -134,13 +170,22 @@ export function AuthCard() {
           </button>
           <button
             className="h-10 rounded-md border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            disabled={isPending}
+            onClick={handleResendOtp}
+            type="button"
+          >
+            重新发送验证码
+          </button>
+          <button
+            className="h-10 rounded-md border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50"
             onClick={() => {
               setPendingEmail(null);
               setError(null);
+              setNotice(null);
             }}
             type="button"
           >
-            返回登录
+            返回登录/注册
           </button>
         </form>
       ) : (
@@ -153,6 +198,7 @@ export function AuthCard() {
           onClick={() => {
             setMode("login");
             setError(null);
+            setNotice(null);
           }}
           type="button"
         >
@@ -165,6 +211,7 @@ export function AuthCard() {
           onClick={() => {
             setMode("register");
             setError(null);
+            setNotice(null);
           }}
           type="button"
         >
@@ -173,18 +220,6 @@ export function AuthCard() {
       </div>
 
       <form action={handleSubmit} className="mt-6 grid gap-4">
-        {mode === "register" && (
-          <label className="grid gap-2 text-sm font-medium">
-            姓名
-            <input
-              autoComplete="name"
-              className="h-10 rounded-md border border-slate-300 px-3 outline-none focus:border-blue-600"
-              name="name"
-              placeholder="运营负责人"
-              required
-            />
-          </label>
-        )}
         <label className="grid gap-2 text-sm font-medium">
           邮箱
           <input
@@ -208,6 +243,20 @@ export function AuthCard() {
             type="password"
           />
         </label>
+        {mode === "register" && (
+          <label className="grid gap-2 text-sm font-medium">
+            确认密码
+            <input
+              autoComplete="new-password"
+              className="h-10 rounded-md border border-slate-300 px-3 outline-none focus:border-blue-600"
+              minLength={8}
+              name="confirmPassword"
+              placeholder="再次输入密码"
+              required
+              type="password"
+            />
+          </label>
+        )}
 
         {error && (
           <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
@@ -221,7 +270,7 @@ export function AuthCard() {
           type="submit"
         >
           {isPending && <Loader2 className="size-4 animate-spin" />}
-          {mode === "login" ? "登录" : "注册并登录"}
+          {mode === "login" ? "登录" : "发送验证码"}
         </button>
       </form>
         </>
@@ -235,6 +284,10 @@ function normalizeCallbackUrl(value: string | null) {
     return "/dashboard";
   }
   return value;
+}
+
+function getDefaultName(email: string) {
+  return email.split("@")[0] || "MpBoard User";
 }
 
 function toAuthMessage(message?: string) {

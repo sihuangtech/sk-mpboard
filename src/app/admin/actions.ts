@@ -9,7 +9,7 @@ import { authConfig } from "@/lib/auth-config";
 import { prisma } from "@/lib/prisma";
 
 const createUserSchema = z.object({
-  name: z.string().min(1),
+  name: z.string().optional(),
   email: z.string().email(),
   password: z.string().min(8),
   role: z.string().min(1),
@@ -31,7 +31,7 @@ export async function createUserAction(formData: FormData) {
 
   const result = await auth.api.createUser({
     body: {
-      name: input.name,
+      name: input.name?.trim() || getDefaultName(input.email),
       email: input.email,
       password: input.password,
     },
@@ -46,6 +46,10 @@ export async function createUserAction(formData: FormData) {
   });
 
   revalidatePath("/admin");
+}
+
+function getDefaultName(email: string) {
+  return email.split("@")[0] || "MpBoard User";
 }
 
 export async function setUserRoleAction(formData: FormData) {
