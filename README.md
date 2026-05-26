@@ -1,8 +1,20 @@
 # MpBoard
 
-微信公众号数据看板。当前版本是正式数据模式，不包含 mock 数据，不会在页面中展示示例公众号或示例文章。
+MpBoard is a real-data dashboard for WeChat Official Account analytics. It is designed for multi-account operations, article performance tracking, growth monitoring, and AI-assisted content analysis.
 
-## 技术栈
+Chinese documentation: [README_zh.md](./README_zh.md)
+
+## Current Status
+
+This project runs in real-data mode only.
+
+- No mock accounts
+- No mock articles
+- No mock metrics
+- Empty database state is shown as an empty state in the UI
+- Database connection failures are shown explicitly
+
+## Tech Stack
 
 - Next.js 16
 - React 19
@@ -11,10 +23,11 @@
 - Recharts
 - PostgreSQL
 - Prisma 7
+- Better Auth dependency prepared for account login
 
-## 启动
+## Environment
 
-先准备 PostgreSQL，并设置 `.env`：
+Create `.env` from `.env.example`:
 
 ```bash
 DATABASE_URL="postgresql://mpboard:mpboard@localhost:5432/mpboard?schema=public"
@@ -23,60 +36,101 @@ BETTER_AUTH_URL="http://localhost:3000"
 OPENAI_API_KEY=""
 ```
 
-生成 Prisma Client：
+`DATABASE_URL` must point to a real PostgreSQL database.
+
+## Database Setup
+
+Generate Prisma Client:
 
 ```bash
 npx prisma generate
 ```
 
-开发启动：
+Create or update database tables:
+
+```bash
+npx prisma migrate dev --name init
+```
+
+## Development
+
+Start the development server:
 
 ```bash
 npm run dev
 ```
 
-访问：
+Open:
 
 ```text
 http://localhost:3000
 ```
 
-## 数据来源
+## Available Pages
 
-系统页面只读取 PostgreSQL 中的真实数据：
+- `/` - overview dashboard
+- `/growth` - growth tracking
+- `/ai` - AI analysis
+- `/articles` - article database
+- `/login` - login page placeholder
 
-- `WechatAccount`：公众号
-- `Article`：文章
-- `ArticleMetricSnapshot`：文章指标快照
-- `DailyBaseline`：每日基准
-- `AiAnalysis`：AI 分析结果
-- `ImportJob`：导入或采集任务
+## Data Model
 
-没有数据库数据时，页面会显示空状态或数据库连接错误，不会回退到 mock。
+The dashboard reads only from PostgreSQL:
 
-## 微信公众号数据读取方案
+- `User` - system user
+- `WechatAccount` - WeChat Official Account
+- `AccountMembership` - user-account permission relation
+- `Article` - article metadata
+- `ArticleMetricSnapshot` - collected metric snapshot
+- `DailyBaseline` - daily growth baseline
+- `AiAnalysis` - generated AI analysis result
+- `ImportJob` - import or collection job
+- `Tag` / `ArticleTag` - article tagging
 
-优先使用微信官方接口：
+## WeChat Official Account Data Collection
 
-1. 在微信公众平台拿到公众号 `AppID` 和 `AppSecret`。
-2. 用 `AppID + AppSecret` 获取 `access_token`。
-3. 调用数据统计接口读取图文数据，例如图文群发每日数据、图文统计分时数据、图文分享转发数据。
-4. 将返回结果写入 `Article` 和 `ArticleMetricSnapshot`。
-5. 每日固定时间写入 `DailyBaseline`，用于增长追踪。
+Preferred data source: official WeChat API.
 
-官方接口拿不到或权限不足的数据，后续再支持从微信公众平台后台导出的 CSV/Excel 导入。
+High-level flow:
 
-## 已有页面
+1. Get `AppID` and `AppSecret` from the WeChat Official Account platform.
+2. Use them to obtain `access_token`.
+3. Call official Data Cube endpoints under `/datacube/...`.
+4. Persist returned article data into `Article`.
+5. Persist metric values into `ArticleMetricSnapshot`.
+6. Create `DailyBaseline` on a schedule for growth tracking.
 
-- `/`：数据总览
-- `/growth`：增长追踪
-- `/ai`：AI 分析
-- `/articles`：文章库
-- `/login`：登录页占位
+Useful official endpoints include:
 
-## 校验
+- `/datacube/getarticlesummary`
+- `/datacube/getarticletotal`
+- `/datacube/getuserread`
+- `/datacube/getuserreadhour`
+- `/datacube/getusershare`
+- `/datacube/getusersharehour`
+- `/datacube/getarticleread`
+- `/datacube/getarticleshare`
+- `/datacube/getbizsummary`
+- `/datacube/getarticletotaldetail`
+
+Some metrics may not be available from official API permissions. For missing fields, support should be added through CSV/Excel imports exported from the WeChat Official Account backend.
+
+## Verification
+
+Run:
 
 ```bash
 npm run lint
 npm run build
 ```
+
+## Contact
+
+- GitHub Issues: <https://github.com/sihuangtech/sk-mpboard/issues>
+- GitHub Discussions: <https://github.com/sihuangtech/sk-mpboard/discussions>
+- Organization: <https://github.com/sihuangtech>
+
+## Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=sihuangtech/sk-mpboard&type=Date)](https://www.star-history.com/#sihuangtech/sk-mpboard&Date)
