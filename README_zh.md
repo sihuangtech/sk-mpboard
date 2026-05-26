@@ -23,7 +23,7 @@ MpBoard 是一个微信公众号真实数据看板，用于多公众号运营、
 - Recharts
 - PostgreSQL
 - Prisma 7
-- Better Auth 依赖已预留，用于后续账户登录
+- Better Auth 邮箱密码注册登录
 
 ## 环境变量
 
@@ -37,6 +37,17 @@ OPENAI_API_KEY=""
 ```
 
 `DATABASE_URL` 必须指向真实 PostgreSQL 数据库。
+正式上线时，`BETTER_AUTH_SECRET` 必须使用强随机值，例如：
+
+```bash
+openssl rand -base64 32
+```
+
+如果前端需要显式指定认证地址，可额外设置：
+
+```bash
+NEXT_PUBLIC_BETTER_AUTH_URL="https://your-domain.com"
+```
 
 ## 数据库初始化
 
@@ -72,7 +83,9 @@ http://localhost:3000
 - `/growth`：增长追踪
 - `/ai`：AI 分析
 - `/articles`：文章库
-- `/login`：登录页占位
+- `/login`：邮箱密码登录/注册
+
+除 `/login` 和 `/api/auth/*` 外，看板页面都需要登录后访问。未登录用户会被重定向到 `/login`。
 
 ## 数据模型
 

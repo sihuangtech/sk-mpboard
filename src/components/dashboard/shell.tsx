@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { ChevronDown, LogOut, Settings, Users } from "lucide-react";
+import { ChevronDown, Settings, Users } from "lucide-react";
 
 import type { DashboardAccount, DashboardData } from "@/lib/dashboard-data";
 import { accountHref, nav, type PageKey } from "./nav";
+import { SignOutButton } from "./sign-out-button";
 import { ConnectionError } from "./widgets";
 
 export function DashboardShell({
@@ -97,10 +98,7 @@ function SideActions() {
         <Settings className="size-4" />
         系统设置
       </button>
-      <button className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-slate-500 hover:bg-slate-50">
-        <LogOut className="size-4" />
-        退出登录
-      </button>
+      <SignOutButton />
     </div>
   );
 }

@@ -23,7 +23,7 @@ This project runs in real-data mode only.
 - Recharts
 - PostgreSQL
 - Prisma 7
-- Better Auth dependency prepared for account login
+- Better Auth email/password sign-up and login
 
 ## Environment
 
@@ -37,6 +37,17 @@ OPENAI_API_KEY=""
 ```
 
 `DATABASE_URL` must point to a real PostgreSQL database.
+For production, `BETTER_AUTH_SECRET` must be a strong random value, for example:
+
+```bash
+openssl rand -base64 32
+```
+
+If the browser client needs an explicit auth URL, also set:
+
+```bash
+NEXT_PUBLIC_BETTER_AUTH_URL="https://your-domain.com"
+```
 
 ## Database Setup
 
@@ -72,7 +83,9 @@ http://localhost:3000
 - `/growth` - growth tracking
 - `/ai` - AI analysis
 - `/articles` - article database
-- `/login` - login page placeholder
+- `/login` - email/password login and sign-up
+
+Dashboard pages require an authenticated session. Anonymous users are redirected to `/login`.
 
 ## Data Model
 
