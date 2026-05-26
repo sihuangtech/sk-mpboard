@@ -1,0 +1,162 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  OWNER
+  ADMIN
+  MEMBER
+  VIEWER
+}
+
+enum ImportStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+model User {
+  id            String              @id @default(cuid())
+  name          String?
+  email         String              @unique
+  emailVerified Boolean             @default(false)
+  image         String?
+  memberships   AccountMembership[]
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+}
+
+model WechatAccount {
+  id          String              @id @default(cuid())
+  name        String
+  handle      String?
+  appId       String?
+  appSecret   String?
+  accessToken String?
+  tokenExpireAt DateTime?
+  avatarUrl   String?
+  industry    String?
+  description String?
+  members     AccountMembership[]
+  articles    Article[]
+  baselines   DailyBaseline[]
+  analyses    AiAnalysis[]
+  importJobs  ImportJob[]
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+}
+
+model AccountMembership {
+  id        String        @id @default(cuid())
+  userId    String
+  accountId String
+  role      UserRole      @default(VIEWER)
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account   WechatAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now())
+
+  @@unique([userId, accountId])
+  @@index([accountId])
+}
+
+model Article {
+  id               String                  @id @default(cuid())
+  accountId        String
+  appmsgId         String?
+  title            String
+  url              String?
+  digest           String?
+  category         String?
+  publishDate      DateTime?
+  firstSeenAt      DateTime                @default(now())
+  lastCollectedAt  DateTime?
+  account          WechatAccount           @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  metricSnapshots  ArticleMetricSnapshot[]
+  tags             ArticleTag[]
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
+
+  @@unique([accountId, appmsgId])
+  @@index([accountId, publishDate])
+}
+
+model ArticleMetricSnapshot {
+  id              String   @id @default(cuid())
+  articleId       String
+  collectedAt     DateTime @default(now())
+  readNum         Int      @default(0)
+  likeNum         Int      @default(0)
+  commentCount    Int      @default(0)
+  shareCount      Int      @default(0)
+  favoriteCount   Int      @default(0)
+  recommendCount  Int      @default(0)
+  underlineCount  Int      @default(0)
+  completionRate  Decimal? @db.Decimal(6, 2)
+  avgReadMinutes  Decimal? @db.Decimal(8, 2)
+  raw             Json?
+  article         Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@index([articleId, collectedAt])
+}
+
+model DailyBaseline {
+  id            String        @id @default(cuid())
+  accountId     String
+  baselineDate  DateTime
+  totalReads    Int           @default(0)
+  snapshot      Json
+  account       WechatAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  createdAt     DateTime      @default(now())
+
+  @@unique([accountId, baselineDate])
+}
+
+model AiAnalysis {
+  id          String        @id @default(cuid())
+  accountId   String
+  title       String
+  contentHtml String?
+  contentJson Json?
+  model       String?
+  generatedAt DateTime      @default(now())
+  account     WechatAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId, generatedAt])
+}
+
+model ImportJob {
+  id          String        @id @default(cuid())
+  accountId   String
+  source      String
+  status      ImportStatus  @default(PENDING)
+  rowCount    Int           @default(0)
+  error       String?
+  metadata    Json?
+  account     WechatAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  createdAt   DateTime      @default(now())
+  completedAt DateTime?
+
+  @@index([accountId, createdAt])
+}
+
+model Tag {
+  id        String       @id @default(cuid())
+  name      String       @unique
+  articles  ArticleTag[]
+  createdAt DateTime     @default(now())
+}
+
+model ArticleTag {
+  articleId String
+  tagId     String
+  article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, tagId])
+}

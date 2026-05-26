@@ -1,36 +1,82 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MpBoard
 
-## Getting Started
+微信公众号数据看板。当前版本是正式数据模式，不包含 mock 数据，不会在页面中展示示例公众号或示例文章。
 
-First, run the development server:
+## 技术栈
+
+- Next.js 16
+- React 19
+- TypeScript
+- Tailwind CSS
+- Recharts
+- PostgreSQL
+- Prisma 7
+
+## 启动
+
+先准备 PostgreSQL，并设置 `.env`：
+
+```bash
+DATABASE_URL="postgresql://mpboard:mpboard@localhost:5432/mpboard?schema=public"
+BETTER_AUTH_SECRET="replace-with-a-long-random-secret"
+BETTER_AUTH_URL="http://localhost:3000"
+OPENAI_API_KEY=""
+```
+
+生成 Prisma Client：
+
+```bash
+npx prisma generate
+```
+
+开发启动：
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+访问：
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```text
+http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 数据来源
 
-## Learn More
+系统页面只读取 PostgreSQL 中的真实数据：
 
-To learn more about Next.js, take a look at the following resources:
+- `WechatAccount`：公众号
+- `Article`：文章
+- `ArticleMetricSnapshot`：文章指标快照
+- `DailyBaseline`：每日基准
+- `AiAnalysis`：AI 分析结果
+- `ImportJob`：导入或采集任务
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+没有数据库数据时，页面会显示空状态或数据库连接错误，不会回退到 mock。
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 微信公众号数据读取方案
 
-## Deploy on Vercel
+优先使用微信官方接口：
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. 在微信公众平台拿到公众号 `AppID` 和 `AppSecret`。
+2. 用 `AppID + AppSecret` 获取 `access_token`。
+3. 调用数据统计接口读取图文数据，例如图文群发每日数据、图文统计分时数据、图文分享转发数据。
+4. 将返回结果写入 `Article` 和 `ArticleMetricSnapshot`。
+5. 每日固定时间写入 `DailyBaseline`，用于增长追踪。
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+官方接口拿不到或权限不足的数据，后续再支持从微信公众平台后台导出的 CSV/Excel 导入。
+
+## 已有页面
+
+- `/`：数据总览
+- `/growth`：增长追踪
+- `/ai`：AI 分析
+- `/articles`：文章库
+- `/login`：登录页占位
+
+## 校验
+
+```bash
+npm run lint
+npm run build
+```
