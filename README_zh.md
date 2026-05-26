@@ -4,16 +4,6 @@ MpBoard 是一个微信公众号真实数据看板，用于多公众号运营、
 
 英文文档：[README.md](./README.md)
 
-## 当前状态
-
-项目只运行正式数据模式。
-
-- 不内置 mock 公众号
-- 不内置 mock 文章
-- 不内置 mock 指标
-- 数据库为空时，页面显示空状态
-- 数据库连接失败时，页面明确显示错误
-
 ## 技术栈
 
 - Next.js 16
@@ -33,6 +23,22 @@ MpBoard 是一个微信公众号真实数据看板，用于多公众号运营、
 DATABASE_URL="postgresql://mpboard:mpboard@localhost:5432/mpboard?schema=public"
 BETTER_AUTH_SECRET="replace-with-a-long-random-secret"
 BETTER_AUTH_URL="http://localhost:3000"
+NEXT_PUBLIC_BETTER_AUTH_URL="http://localhost:3000"
+AUTH_DEFAULT_ROLE="user"
+AUTH_ADMIN_ROLES="admin"
+AUTH_REQUIRE_EMAIL_VERIFICATION="true"
+AUTH_SEND_VERIFICATION_ON_SIGN_UP="true"
+AUTH_SESSION_EXPIRES_IN_SECONDS="604800"
+AUTH_SESSION_UPDATE_AGE_SECONDS="86400"
+AUTH_SESSION_COOKIE_CACHE_MAX_AGE_SECONDS="300"
+AUTH_OTP_LENGTH="6"
+AUTH_OTP_EXPIRES_IN_SECONDS="300"
+AUTH_OTP_STORE="hashed"
+SMTP_HOST=""
+SMTP_PORT="587"
+SMTP_USER=""
+SMTP_PASS=""
+SMTP_FROM="MpBoard <no-reply@example.com>"
 OPENAI_API_KEY=""
 ```
 
@@ -48,6 +54,8 @@ openssl rand -base64 32
 ```bash
 NEXT_PUBLIC_BETTER_AUTH_URL="https://your-domain.com"
 ```
+
+邮箱验证码通过 SMTP 发送。开发环境未配置 SMTP 时，验证码会打印到服务端控制台；生产环境必须配置 `SMTP_HOST`、`SMTP_PORT`、`SMTP_USER`、`SMTP_PASS` 和 `SMTP_FROM`。
 
 ## 数据库初始化
 
@@ -79,17 +87,34 @@ http://localhost:3000
 
 ## 页面
 
-- `/`：数据总览
+- `/`：产品落地页
+- `/dashboard`：数据总览
 - `/growth`：增长追踪
 - `/ai`：AI 分析
 - `/articles`：文章库
+- `/admin`：系统管理，管理员可管理用户
 - `/login`：邮箱密码登录/注册
 
-除 `/login` 和 `/api/auth/*` 外，看板页面都需要登录后访问。未登录用户会被重定向到 `/login`。
+除 `/`、`/login` 和 `/api/auth/*` 外，看板页面都需要登录后访问。未登录用户会被重定向到 `/login`。
+
+## 创建账号
+
+根目录提供 Shell 快速创建账号脚本。运行前需要先启动站点，让脚本可以调用 `/api/auth/sign-up/email`：
+
+```bash
+./create-account.sh --email admin@example.com --password "ChangeMe123!" --role admin --name "管理员"
+./create-account.sh --email user@example.com --password "ChangeMe123!" --role user --name "普通用户"
+```
+
+角色说明：
+
+- 默认普通用户角色由 `AUTH_DEFAULT_ROLE` 控制
+- 管理员角色列表由 `AUTH_ADMIN_ROLES` 控制，多个角色用英文逗号分隔
+- 脚本依赖 `curl`、`psql`、`.env` 中的 `DATABASE_URL` 和运行中的站点
 
 ## 数据模型
 
-看板只读取 PostgreSQL 中的真实数据：
+核心数据结构：
 
 - `User`：系统用户
 - `WechatAccount`：微信公众号

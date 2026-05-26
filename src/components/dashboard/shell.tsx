@@ -60,7 +60,7 @@ function Header({ account }: { account: DashboardAccount | null }) {
         </div>
         <div className="flex items-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600">
           <Users className="size-4" />
-          正式数据模式
+          团队工作台
         </div>
       </div>
     </header>
@@ -94,10 +94,13 @@ function SideNav({ active, accountId }: { active: PageKey; accountId?: string })
 function SideActions() {
   return (
     <div className="mt-auto border-t border-slate-200 p-4">
-      <button className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-slate-500 hover:bg-slate-50">
+      <Link
+        className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-slate-500 hover:bg-slate-50"
+        href="/admin"
+      >
         <Settings className="size-4" />
-        系统设置
-      </button>
+        系统管理
+      </Link>
       <SignOutButton />
     </div>
   );

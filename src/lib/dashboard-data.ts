@@ -64,7 +64,7 @@ const emptyStats: DashboardStats = {
 
 export async function getDashboardData(accountId?: string): Promise<DashboardData> {
   try {
-    // 看板入口统一从数据库读取公众号列表，不再提供任何 mock 回退。
+    // 看板入口统一从数据库读取公众号列表。
     const accounts = await prisma.wechatAccount.findMany({
       orderBy: { createdAt: "asc" },
       select: {

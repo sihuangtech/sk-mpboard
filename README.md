@@ -4,16 +4,6 @@ MpBoard is a real-data dashboard for WeChat Official Account analytics. It is de
 
 Chinese documentation: [README_zh.md](./README_zh.md)
 
-## Current Status
-
-This project runs in real-data mode only.
-
-- No mock accounts
-- No mock articles
-- No mock metrics
-- Empty database state is shown as an empty state in the UI
-- Database connection failures are shown explicitly
-
 ## Tech Stack
 
 - Next.js 16
@@ -33,6 +23,22 @@ Create `.env` from `.env.example`:
 DATABASE_URL="postgresql://mpboard:mpboard@localhost:5432/mpboard?schema=public"
 BETTER_AUTH_SECRET="replace-with-a-long-random-secret"
 BETTER_AUTH_URL="http://localhost:3000"
+NEXT_PUBLIC_BETTER_AUTH_URL="http://localhost:3000"
+AUTH_DEFAULT_ROLE="user"
+AUTH_ADMIN_ROLES="admin"
+AUTH_REQUIRE_EMAIL_VERIFICATION="true"
+AUTH_SEND_VERIFICATION_ON_SIGN_UP="true"
+AUTH_SESSION_EXPIRES_IN_SECONDS="604800"
+AUTH_SESSION_UPDATE_AGE_SECONDS="86400"
+AUTH_SESSION_COOKIE_CACHE_MAX_AGE_SECONDS="300"
+AUTH_OTP_LENGTH="6"
+AUTH_OTP_EXPIRES_IN_SECONDS="300"
+AUTH_OTP_STORE="hashed"
+SMTP_HOST=""
+SMTP_PORT="587"
+SMTP_USER=""
+SMTP_PASS=""
+SMTP_FROM="MpBoard <no-reply@example.com>"
 OPENAI_API_KEY=""
 ```
 
@@ -48,6 +54,8 @@ If the browser client needs an explicit auth URL, also set:
 ```bash
 NEXT_PUBLIC_BETTER_AUTH_URL="https://your-domain.com"
 ```
+
+Email verification codes are sent through SMTP. In development, missing SMTP settings print the code to the server console. In production, configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `SMTP_FROM`.
 
 ## Database Setup
 
@@ -79,17 +87,34 @@ http://localhost:3000
 
 ## Available Pages
 
-- `/` - overview dashboard
+- `/` - product landing page
+- `/dashboard` - overview dashboard
 - `/growth` - growth tracking
 - `/ai` - AI analysis
 - `/articles` - article database
+- `/admin` - user and system administration for admins
 - `/login` - email/password login and sign-up
 
 Dashboard pages require an authenticated session. Anonymous users are redirected to `/login`.
 
+## Create Accounts
+
+Use the root-level shell script. Start the app first so the script can call `/api/auth/sign-up/email`:
+
+```bash
+./create-account.sh --email admin@example.com --password "ChangeMe123!" --role admin --name "Admin"
+./create-account.sh --email user@example.com --password "ChangeMe123!" --role user --name "User"
+```
+
+Roles:
+
+- The default user role is controlled by `AUTH_DEFAULT_ROLE`
+- Admin roles are controlled by `AUTH_ADMIN_ROLES`, separated by commas
+- The script requires `curl`, `psql`, `DATABASE_URL` in `.env`, and a running app server
+
 ## Data Model
 
-The dashboard reads only from PostgreSQL:
+Core data structures:
 
 - `User` - system user
 - `WechatAccount` - WeChat Official Account
