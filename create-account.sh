@@ -104,6 +104,16 @@ if ! command -v curl >/dev/null 2>&1; then
   exit 1
 fi
 
+PSQL_DATABASE_URL="${DATABASE_URL}"
+PSQL_SCHEMA=""
+if [[ "${PSQL_DATABASE_URL}" == *"schema="* ]]; then
+  PSQL_SCHEMA="$(
+    node -e 'const url = new URL(process.argv[1]); const schema = url.searchParams.get("schema") || ""; url.searchParams.delete("schema"); process.stdout.write(`${url.toString()}\n${schema}`);' "${DATABASE_URL}"
+  )"
+  PSQL_DATABASE_URL="${PSQL_SCHEMA%%$'\n'*}"
+  PSQL_SCHEMA="${PSQL_SCHEMA#*$'\n'}"
+fi
+
 if [[ -z "${NAME}" ]]; then
   NAME="${EMAIL%@*}"
 fi
@@ -137,11 +147,30 @@ else
   echo "Account created through auth API."
 fi
 
-psql "${DATABASE_URL}" \
-  -v email="${EMAIL}" \
-  -v role="${ROLE}" \
-  -v verified="${VERIFIED}" \
-  -v name="${NAME}" \
-  -c 'UPDATE "User" SET "name" = :'\''name'\'', "role" = :'\''role'\'', "emailVerified" = (:'\''verified'\'' = '\''true'\''), "banned" = false, "banReason" = NULL, "banExpires" = NULL, "updatedAt" = NOW() WHERE "email" = :'\''email'\'';'
+update_user_sql() {
+  psql "${PSQL_DATABASE_URL}" \
+    -v ON_ERROR_STOP=1 \
+    -v email="${EMAIL}" \
+    -v role="${ROLE}" \
+    -v verified="${VERIFIED}" \
+    -v name="${NAME}" <<'SQL'
+UPDATE "User"
+SET
+  "name" = :'name',
+  "role" = :'role',
+  "emailVerified" = (:'verified' = 'true'),
+  "banned" = false,
+  "banReason" = NULL,
+  "banExpires" = NULL,
+  "updatedAt" = NOW()
+WHERE "email" = :'email';
+SQL
+}
+
+if [[ -n "${PSQL_SCHEMA}" ]]; then
+  PGOPTIONS="--search_path=${PSQL_SCHEMA}" update_user_sql
+else
+  update_user_sql
+fi
 
 echo "Ready: ${EMAIL} (${ROLE})"

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import {
   ArrowRight,
   BarChart3,
@@ -12,6 +13,8 @@ import {
   TrendingUp,
   Users,
 } from "lucide-react";
+
+import { auth } from "@/lib/auth";
 
 const featureCards = [
   {
@@ -49,7 +52,14 @@ const previewRows = [
   ["行业趋势观察", "22,680", "+1,280", "7.6%"],
 ];
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+  const cta = session
+    ? { href: "/dashboard", label: "进入工作台" }
+    : { href: "/login", label: "登录" };
+
   return (
     <main className="min-h-screen bg-[#f6f7fb] text-slate-950">
       <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/85 backdrop-blur">
@@ -63,21 +73,12 @@ export default function LandingPage() {
               <span className="block text-xs text-slate-500">公众号运营数据工作台</span>
             </span>
           </Link>
-          <nav className="flex items-center gap-2 text-sm">
-            <Link className="hidden rounded-md px-3 py-2 text-slate-600 hover:bg-slate-100 md:block" href="#workflow">
-              工作流
-            </Link>
-            <Link className="hidden rounded-md px-3 py-2 text-slate-600 hover:bg-slate-100 md:block" href="#features">
-              功能
-            </Link>
-            <Link className="rounded-md px-3 py-2 text-slate-600 hover:bg-slate-100" href="/login">
-              登录
-            </Link>
+          <nav className="flex items-center text-sm">
             <Link
               className="inline-flex h-10 items-center gap-2 rounded-md bg-slate-950 px-4 font-medium text-white hover:bg-slate-800"
-              href="/login"
+              href={cta.href}
             >
-              开始使用
+              {cta.label}
               <ArrowRight className="size-4" />
             </Link>
           </nav>
@@ -227,7 +228,7 @@ function DashboardPreview() {
               <span className="size-3 rounded-full bg-teal-400" />
             </div>
             <div className="rounded-md bg-slate-100 px-3 py-1 text-xs text-slate-500">
-              mpboard.app/dashboard
+              mpboard.skstudio.cn/dashboard
             </div>
           </div>
           <div className="grid min-h-[430px] grid-cols-[150px_1fr]">

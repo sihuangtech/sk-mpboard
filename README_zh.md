@@ -20,7 +20,7 @@ MpBoard 是一个微信公众号真实数据看板，用于多公众号运营、
 从 `.env.example` 创建 `.env`：
 
 ```bash
-DATABASE_URL="postgresql://mpboard:mpboard@localhost:5432/mpboard?schema=public"
+DATABASE_URL="postgresql://mpboard:mpboard@localhost:5432/mpboard"
 BETTER_AUTH_SECRET="replace-with-a-long-random-secret"
 BETTER_AUTH_URL="http://localhost:3000"
 NEXT_PUBLIC_BETTER_AUTH_URL="http://localhost:3000"
@@ -99,18 +99,28 @@ http://localhost:3000
 
 ## 创建账号
 
-根目录提供 Shell 快速创建账号脚本。运行前需要先启动站点，让脚本可以调用 `/api/auth/sign-up/email`：
+根目录提供账号创建脚本。运行前需要先启动站点，让脚本可以调用 `/api/auth/sign-up/email`。
+
+macOS / Linux：
 
 ```bash
 ./create-account.sh --email admin@example.com --password "ChangeMe123!" --role admin --name "管理员"
 ./create-account.sh --email user@example.com --password "ChangeMe123!" --role user --name "普通用户"
 ```
 
+Windows PowerShell：
+
+```powershell
+.\create-account.ps1 -Email admin@example.com -Password "ChangeMe123!" -Role admin -Name "管理员"
+.\create-account.ps1 -Email user@example.com -Password "ChangeMe123!" -Role user -Name "普通用户"
+```
+
 角色说明：
 
 - 默认普通用户角色由 `AUTH_DEFAULT_ROLE` 控制
 - 管理员角色列表由 `AUTH_ADMIN_ROLES` 控制，多个角色用英文逗号分隔
-- 脚本依赖 `curl`、`psql`、`.env` 中的 `DATABASE_URL` 和运行中的站点
+- Bash 脚本依赖 `curl`、`psql`、`.env` 中的 `DATABASE_URL` 和运行中的站点
+- PowerShell 脚本依赖 `psql`、`.env` 中的 `DATABASE_URL` 和运行中的站点
 
 ## 数据模型
 

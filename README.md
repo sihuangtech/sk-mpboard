@@ -20,7 +20,7 @@ Chinese documentation: [README_zh.md](./README_zh.md)
 Create `.env` from `.env.example`:
 
 ```bash
-DATABASE_URL="postgresql://mpboard:mpboard@localhost:5432/mpboard?schema=public"
+DATABASE_URL="postgresql://mpboard:mpboard@localhost:5432/mpboard"
 BETTER_AUTH_SECRET="replace-with-a-long-random-secret"
 BETTER_AUTH_URL="http://localhost:3000"
 NEXT_PUBLIC_BETTER_AUTH_URL="http://localhost:3000"
@@ -99,18 +99,28 @@ Dashboard pages require an authenticated session. Anonymous users are redirected
 
 ## Create Accounts
 
-Use the root-level shell script. Start the app first so the script can call `/api/auth/sign-up/email`:
+Use the root-level account creation scripts. Start the app first so the script can call `/api/auth/sign-up/email`.
+
+macOS / Linux:
 
 ```bash
 ./create-account.sh --email admin@example.com --password "ChangeMe123!" --role admin --name "Admin"
 ./create-account.sh --email user@example.com --password "ChangeMe123!" --role user --name "User"
 ```
 
+Windows PowerShell:
+
+```powershell
+.\create-account.ps1 -Email admin@example.com -Password "ChangeMe123!" -Role admin -Name "Admin"
+.\create-account.ps1 -Email user@example.com -Password "ChangeMe123!" -Role user -Name "User"
+```
+
 Roles:
 
 - The default user role is controlled by `AUTH_DEFAULT_ROLE`
 - Admin roles are controlled by `AUTH_ADMIN_ROLES`, separated by commas
-- The script requires `curl`, `psql`, `DATABASE_URL` in `.env`, and a running app server
+- The Bash script requires `curl`, `psql`, `DATABASE_URL` in `.env`, and a running app server
+- The PowerShell script requires `psql`, `DATABASE_URL` in `.env`, and a running app server
 
 ## Data Model
 
