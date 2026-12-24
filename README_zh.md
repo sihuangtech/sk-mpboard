@@ -1,5 +1,7 @@
 # MpBoard
 
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](./LICENSE)
+
 MpBoard 是一个微信公众号真实数据看板，用于多公众号运营、文章表现追踪、增长监控和 AI 内容分析。
 
 英文文档：[README.md](./README.md)
@@ -172,6 +174,14 @@ Windows PowerShell：
 npm run lint
 npm run build
 ```
+
+## 参与贡献
+
+欢迎参与！提交 Issue 或 PR 前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)、[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) 和 [SECURITY.md](SECURITY.md)。安全漏洞请勿公开提交，按 [SECURITY.md](SECURITY.md) 私下报告。
+
+## 许可证
+
+本项目采用 [MIT + No Capture License（MITNC-1.1）](LICENSE)。这是一个 **source-available** 许可，不是 OSI 认可的开源许可证：除许可证定义的 Excluded Party 外，任何人可获得与 MIT 类似的广泛权利。说明见 [LICENSING.md](LICENSING.md)，第三方组件见 [NOTICE.md](NOTICE.md)；如与摘要不一致，以 [LICENSE](LICENSE) 原文为准。
 
 ## 联系我们
 

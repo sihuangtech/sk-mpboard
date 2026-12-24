@@ -1,5 +1,7 @@
 # MpBoard
 
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](./LICENSE)
+
 MpBoard is a real-data dashboard for WeChat Official Account analytics. It is designed for multi-account operations, article performance tracking, growth monitoring, and AI-assisted content analysis.
 
 Chinese documentation: [README_zh.md](./README_zh.md)
@@ -172,6 +174,14 @@ Run:
 npm run lint
 npm run build
 ```
+
+## Contributing
+
+Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), and [SECURITY.md](SECURITY.md) before opening an issue or pull request. For security issues, do not open a public issue; follow [SECURITY.md](SECURITY.md).
+
+## License
+
+This project is licensed under the [MIT + No Capture License (MITNC-1.1)](LICENSE), a **source-available** license — not an OSI-approved open-source license. It grants MIT-style rights to everyone except the Excluded Parties defined in the license. See [LICENSING.md](LICENSING.md) for a plain-language summary and [NOTICE.md](NOTICE.md) for third-party components; the [LICENSE](LICENSE) text controls.
 
 ## Contact
 
