@@ -17,6 +17,16 @@ Chinese documentation: [README_zh.md](./README_zh.md)
 - Prisma 7
 - Better Auth email/password sign-up and login
 
+## Installation
+
+Requires Node.js 22.18+ (or 24+), npm, and a PostgreSQL database.
+
+Install the exact dependency versions recorded in `package-lock.json`:
+
+```bash
+npm ci
+```
+
 ## Environment
 
 Create `.env` from `.env.example`:

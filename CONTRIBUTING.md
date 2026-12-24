@@ -1,6 +1,6 @@
 # 贡献指南 / Contributing
 
-> **English summary.** Contributions are welcome in Chinese or English. Please read [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and [SECURITY.md](SECURITY.md) first. Use Node.js 20.9+ and npm; install dependencies with `npm install`, prepare `.env`, run `npx prisma generate` and `npx prisma migrate dev --name init`, then `npm run dev`. Before submitting, run `npm run lint` and `npm run build`. Never commit secrets or real account data. By submitting a pull request, you agree that your contribution is licensed under MITNC-1.1.
+> **English summary.** Contributions are welcome in Chinese or English. Please read [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and [SECURITY.md](SECURITY.md) first. Use Node.js 22.18+ (or 24+) and npm; install dependencies with `npm ci`, prepare `.env`, run `npx prisma generate` and `npx prisma migrate dev --name init`, then `npm run dev`. Before submitting, run `npm run lint` and `npm run build`. Never commit secrets or real account data. By submitting a pull request, you agree that your contribution is licensed under MITNC-1.1.
 
 感谢你愿意改进 MpBoard！Issue 和 PR 用中文或英文都可以。
 
@@ -14,10 +14,10 @@
 
 ## 开发环境
 
-需要 Node.js 20.9+、npm 和可用的 PostgreSQL 数据库。项目基于 Next.js 16、React 19、TypeScript、Prisma 7。
+需要 Node.js 22.18+（或 24+）、npm 和可用的 PostgreSQL 数据库。项目基于 Next.js 16、React 19、TypeScript、Prisma 7。
 
 ```bash
-npm install
+npm ci
 cp .env.example .env
 ```
 
@@ -40,6 +40,7 @@ npm run build
 
 - 不要提交 `.env`、数据库文件、真实公众号数据、访问令牌或任何密钥；
 - 不要提交 `.next/`、`node_modules/`、`src/generated/prisma/` 等生成物；
+- 如果改了依赖，请把 `package.json` 和 `package-lock.json` 一起提交；
 - 如果改了数据库结构，请新增 Prisma migration，并说明迁移影响；
 - 如果改了界面，请附截图或说明实际验证过的页面和流程；未验证的内容请明确写明。
 

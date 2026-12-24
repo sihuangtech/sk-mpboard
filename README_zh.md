@@ -17,6 +17,16 @@ MpBoard 是一个微信公众号真实数据看板，用于多公众号运营、
 - Prisma 7
 - Better Auth 邮箱密码注册登录
 
+## 安装依赖
+
+需要 Node.js 22.18+（或 24+）、npm 和 PostgreSQL 数据库。
+
+按 `package-lock.json` 锁定的版本安装依赖：
+
+```bash
+npm ci
+```
+
 ## 环境变量
 
 从 `.env.example` 创建 `.env`：

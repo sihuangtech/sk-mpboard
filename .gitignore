@@ -10,9 +10,6 @@
 !.yarn/releases
 !.yarn/versions
 
-# package manager lockfiles
-package-lock.json
-
 # testing
 /coverage
 
